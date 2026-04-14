@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Nest Guest House — Management System</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+
+<div id="toastStack" class="toast-stack"></div>
+
+<!-- ═══════════════════════════
+     LOGIN PAGE
+═══════════════════════════ -->
+<div id="login-page">
+  <div class="login-orb" style="width:500px;height:500px;top:-200px;right:-150px"></div>
+  <div class="login-orb" style="width:300px;height:300px;bottom:-80px;left:-60px"></div>
+
+  <div class="login-box">
+    <div class="login-logo-wrap">
+      <div class="login-logo">🏨</div>
+      <span class="login-brand">Nest Guest House</span>
+      <span class="login-tagline">Branch 1 — Management System</span>
+    </div>
+
+    <div class="login-address">
+      <i class="fas fa-map-marker-alt" style="color:var(--gold)"></i>
+      House B-144, Block 5, Gulshan-e-Iqbal, Karachi<br/>
+      <i class="fas fa-phone" style="color:var(--gold)"></i> 0331 3999777 &nbsp;·&nbsp;
+      <i class="fas fa-envelope" style="color:var(--gold)"></i> info@nestguesthouses.com
+    </div>
+
+    <form id="loginForm">
+      <div class="fg" style="margin-bottom:13px">
+        <label class="flabel">Email Address</label>
+        <div style="position:relative">
+          <i class="fas fa-envelope" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink3);font-size:13px;pointer-events:none"></i>
+          <input id="loginEmail" type="email" class="fctrl" placeholder="admin@nestguesthouses.com" value="admin@nestguesthouses.com" style="padding-left:33px"/>
+        </div>
+      </div>
+      <div class="fg" style="margin-bottom:20px">
+        <label class="flabel" style="display:flex;justify-content:space-between">
+          <span>Password</span>
+          <a href="#" style="font-size:11px;color:var(--brand);text-transform:none;letter-spacing:0;font-weight:400">Forgot?</a>
+        </label>
+        <div style="position:relative">
+          <i class="fas fa-lock" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink3);font-size:13px;pointer-events:none"></i>
+          <input id="loginPass" type="password" class="fctrl" placeholder="••••••••" value="admin123" style="padding-left:33px"/>
+        </div>
+      </div>
+      <button type="submit" id="loginBtn" class="btn btn-primary btn-block">
+        <i class="fas fa-sign-in-alt"></i> Sign In
+      </button>
+    </form>
+    <p style="text-align:center;margin-top:16px;font-size:11px;color:var(--ink3)">
+      admin@nestguesthouses.com / admin123
+    </p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════
+     APP SHELL
+═══════════════════════════ -->
+<div id="app" style="display:none">
+  <div class="sb-overlay"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-brand-inner">
+        <div class="sb-logo">🏨</div>
+        <div>
+          <span class="sb-name">Nest Guest House</span>
+          <span class="sb-tag">Branch 1 · GMS</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sb-nav">
+      <div class="sb-sec">Overview</div>
+      <button class="nav-btn on" data-page="dashboard" onclick="navigate('dashboard')"><i class="fas fa-th-large"></i> Dashboard</button>
+
+      <div class="sb-sec">Property</div>
+      <button class="nav-btn" data-page="rooms" onclick="navigate('rooms')"><i class="fas fa-door-open"></i> Rooms <span class="nav-badge">18</span></button>
+
+      <div class="sb-sec">Operations</div>
+      <button class="nav-btn" data-page="bookings"  onclick="navigate('bookings')"><i class="fas fa-calendar-check"></i> Bookings</button>
+      <button class="nav-btn" data-page="guests"    onclick="navigate('guests')"><i class="fas fa-users"></i> Guests</button>
+
+      <div class="sb-sec">Finance</div>
+      <button class="nav-btn" data-page="billing"   onclick="navigate('billing')"><i class="fas fa-file-invoice-dollar"></i> Billing</button>
+      <button class="nav-btn" data-page="expenses"  onclick="navigate('expenses')"><i class="fas fa-receipt"></i> Expenses</button>
+
+      <div class="sb-sec">Management</div>
+      <button class="nav-btn" data-page="maintenance" onclick="navigate('maintenance')"><i class="fas fa-tools"></i> Maintenance</button>
+      <button class="nav-btn" data-page="hrm"         onclick="navigate('hrm')"><i class="fas fa-users-cog"></i> HRM</button>
+
+      <div class="sb-sec">Insights</div>
+      <button class="nav-btn" data-page="reports" onclick="navigate('reports')"><i class="fas fa-chart-bar"></i> Reports</button>
+
+      <div class="sb-sec admin-only">Admin</div>
+      <button class="nav-btn admin-only" data-page="staff" onclick="navigate('staff')"><i class="fas fa-id-badge"></i> Staff</button>
+    </nav>
+
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-av">AD</div>
+        <div>
+          <span class="sb-uname" id="sbUserName">Admin</span>
+          <span class="sb-urole" id="sbUserRole">Manager</span>
+        </div>
+        <button class="sb-logout" onclick="handleLogout()" title="Logout"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-l">
+        <button class="hamburger" onclick="openSidebar()"><i class="fas fa-bars"></i></button>
+        <span class="topbar-title" id="topbarTitle">Dashboard</span>
+      </div>
+      <div class="topbar-r">
+        <span class="topbar-date" id="topbarDate"></span>
+        <button class="t-btn"><i class="fas fa-bell"></i><span class="t-dot"></span></button>
+        <div class="t-av">AD</div>
+      </div>
+    </header>
+
+    <main class="page-body">
+
+      <!-- ════════════ DASHBOARD ════════════ -->
+      <div id="pg-dashboard" class="page on">
+        <div class="page-header">
+          <div><h1 class="pg-title">Dashboard</h1><p class="pg-sub">Nest Guest House · Branch 1 · Gulshan-e-Iqbal</p></div>
+          <button class="btn btn-gold" onclick="navigate('bookings');setTimeout(openAddBk,200)"><i class="fas fa-plus"></i> New Booking</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card sc-brand"><div class="stat-icon si-brand"><i class="fas fa-door-closed"></i></div><div class="stat-val" id="dTotal">—</div><div class="stat-lbl">Total Rooms</div></div>
+          <div class="stat-card sc-green"><div class="stat-icon si-green"><i class="fas fa-check-circle"></i></div><div class="stat-val" id="dAvail">—</div><div class="stat-lbl">Available</div><span class="stat-trend t-up">Ready</span></div>
+          <div class="stat-card sc-red"><div class="stat-icon si-red"><i class="fas fa-bed"></i></div><div class="stat-val" id="dOcc">—</div><div class="stat-lbl">Occupied</div></div>
+          <div class="stat-card sc-gold"><div class="stat-icon si-gold"><i class="fas fa-calendar-day"></i></div><div class="stat-val" id="dToday">—</div><div class="stat-lbl">Today's Check-ins</div></div>
+          <div class="stat-card sc-blue"><div class="stat-icon si-blue"><i class="fas fa-coins"></i></div><div class="stat-val" id="dRev" style="font-size:18px">—</div><div class="stat-lbl">Today's Revenue</div></div>
+          <div class="stat-card sc-purple"><div class="stat-icon si-purple"><i class="fas fa-chart-pie"></i></div><div class="stat-val" id="dMthExp" style="font-size:18px">—</div><div class="stat-lbl">Monthly Expenses</div></div>
+        </div>
+
+        <!-- Secondary stats -->
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:16px">
+          <div class="card"><div class="card-bd" style="text-align:center"><div style="font-family:Fraunces,serif;font-size:26px;font-weight:700;color:var(--brand)" id="dMthRev">—</div><div class="stat-lbl mt8">Monthly Revenue</div></div></div>
+          <div class="card"><div class="card-bd" style="text-align:center"><div style="font-family:Fraunces,serif;font-size:26px;font-weight:700;color:var(--green)" id="dProfit">—</div><div class="stat-lbl mt8">Net Profit</div></div></div>
+          <div class="card"><div class="card-bd" style="text-align:center"><div style="font-family:Fraunces,serif;font-size:26px;font-weight:700" id="dGuests">—</div><div class="stat-lbl mt8">Total Guests</div></div></div>
+          <div class="card"><div class="card-bd" style="text-align:center"><div style="font-family:Fraunces,serif;font-size:26px;font-weight:700;color:var(--blue)" id="dActive">—</div><div class="stat-lbl mt8">Active Bookings</div></div></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr;gap:16px">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div class="card">
+              <div class="card-hd"><div><div class="card-title">Occupancy</div><div class="card-sub">Room status breakdown</div></div><span style="font-family:Fraunces,serif;font-weight:700;color:var(--brand)" id="dOccPct">—</span></div>
+              <div class="card-bd">
+                <div class="occ-bar"><div class="occ-fill" id="dOccBar" style="width:0"></div></div>
+                <div id="dRoomTypes" style="margin-top:8px"></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-hd"><div class="card-title">Weekly Bookings</div></div>
+              <div class="card-bd" style="padding:12px"><div id="dWeekChart"></div></div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div class="card">
+              <div class="card-hd"><div><div class="card-title">Recent Bookings</div><div class="card-sub">Latest reservations</div></div><button class="btn btn-ghost" onclick="navigate('bookings')">All <i class="fas fa-arrow-right"></i></button></div>
+              <div class="card-bd" style="padding:8px 16px"><div id="dRecentBk"></div></div>
+            </div>
+            <div class="card">
+              <div class="card-hd"><div><div class="card-title">Recent Expenses</div><div class="card-sub">Latest spending</div></div><button class="btn btn-ghost" onclick="navigate('expenses')">All <i class="fas fa-arrow-right"></i></button></div>
+              <div class="card-bd" style="padding:8px 16px"><div id="dRecentExp"></div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd"><div class="card-title">Quick Actions</div></div>
+            <div class="card-bd" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+              <button class="btn btn-outline full-w" style="justify-content:center" onclick="navigate('rooms');setTimeout(openAddRoom,100)"><i class="fas fa-plus-circle"></i> Add Room</button>
+              <button class="btn btn-outline full-w" style="justify-content:center" onclick="navigate('guests');setTimeout(openAddGuest,100)"><i class="fas fa-user-plus"></i> Add Guest</button>
+              <button class="btn btn-outline full-w" style="justify-content:center" onclick="navigate('expenses');setTimeout(openAddExp,100)"><i class="fas fa-receipt"></i> Add Expense</button>
+              <button class="btn btn-outline full-w" style="justify-content:center" onclick="navigate('maintenance');setTimeout(openAddMaint,100)"><i class="fas fa-tools"></i> Maintenance</button>
+              <button class="btn btn-outline full-w" style="justify-content:center" onclick="navigate('hrm');setTimeout(openAddHRM,100)"><i class="fas fa-users-cog"></i> Add HRM</button>
+              <button class="btn btn-outline full-w" style="justify-content:center" onclick="navigate('reports')"><i class="fas fa-chart-bar"></i> Reports</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════ ROOMS ════════════ -->
+      <div id="pg-rooms" class="page">
+        <div class="page-header"><div><h1 class="pg-title">Room Management</h1><p class="pg-sub">18 rooms across 3 floors · Nest Guest House</p></div><button class="btn btn-primary admin-only" onclick="openAddRoom()"><i class="fas fa-plus"></i> Add Room</button></div>
+        <div class="card mb16"><div class="card-bd" style="padding:11px 16px">
+          <div class="ftabs">
+            <button class="ftab rfTab on" data-f="all">All <span class="rcnt">18</span></button>
+            <button class="ftab rfTab"    data-f="available">Available <span class="rcnt">0</span></button>
+            <button class="ftab rfTab"    data-f="occupied">Occupied <span class="rcnt">0</span></button>
+            <button class="ftab rfTab"    data-f="cleaning">Cleaning <span class="rcnt">0</span></button>
+          </div>
+        </div></div>
+        <div id="roomGrid" class="room-grid"></div>
+      </div>
+
+      <!-- ════════════ BOOKINGS ════════════ -->
+      <div id="pg-bookings" class="page">
+        <div class="page-header"><div><h1 class="pg-title">Booking Management</h1><p class="pg-sub">All reservations & check-ins</p></div><button class="btn btn-primary" onclick="openAddBk()"><i class="fas fa-plus"></i> New Booking</button></div>
+        <div class="card mb16"><div class="card-bd" style="padding:11px 16px">
+          <div class="ftabs">
+            <button class="ftab bkFTab on" data-f="all">All</button>
+            <button class="ftab bkFTab"    data-f="active">Active</button>
+            <button class="ftab bkFTab"    data-f="completed">Completed</button>
+          </div>
+        </div></div>
+        <div class="card"><div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Guest</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Nights</th><th>Status</th><th>Payment</th><th>Amount</th><th>Actions</th></tr></thead>
+          <tbody id="bkTable"></tbody>
+        </table></div></div>
+      </div>
+
+      <!-- ════════════ GUESTS ════════════ -->
+      <div id="pg-guests" class="page">
+        <div class="page-header"><div><h1 class="pg-title">Guest Management</h1><p class="pg-sub">Registered guests & booking history</p></div><button class="btn btn-primary" onclick="openAddGuest()"><i class="fas fa-user-plus"></i> Add Guest</button></div>
+        <div class="card mb16"><div class="card-bd" style="padding:11px 16px"><div class="search-wrap"><i class="fas fa-search search-ico"></i><input id="guestSearchInput" class="search-input" type="text" placeholder="Search by name, phone, CNIC…"/></div></div></div>
+        <div class="card"><div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Guest</th><th>Phone</th><th>CNIC</th><th>City</th><th>Visits</th><th>Total Spent</th><th>Actions</th></tr></thead>
+          <tbody id="guestTable"></tbody>
+        </table></div></div>
+      </div>
+
+      <!-- ════════════ BILLING ════════════ -->
+      <div id="pg-billing" class="page">
+        <div class="page-header"><div><h1 class="pg-title">Billing & Invoices</h1><p class="pg-sub">Generate & manage invoices</p></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost no-print" onclick="document.getElementById('billingInvoice').style.display='none';document.getElementById('billingSelect').style.display='block'"><i class="fas fa-list"></i> All Bookings</button>
+            <button class="btn btn-ghost no-print" onclick="window.print()"><i class="fas fa-print"></i> Print</button>
+          </div>
+        </div>
+
+        <div id="billingSelect">
+          <div class="card mb16"><div class="card-bd">
+            <label class="flabel">Select Booking</label>
+            <select id="bilBookingSel" class="fsel mt8"><option value="">— Choose a booking to generate invoice —</option></select>
+          </div></div>
+        </div>
+
+        <div id="billingInvoice" style="display:none">
+          <div class="invoice-wrap">
+            <div class="invoice-top">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px">
+                <div>
+                  <div class="invoice-logo">🏨 Nest Guest House</div>
+                  <div style="font-size:11px;opacity:.7;margin-top:3px">Branch 1 — Professional Hospitality</div>
+                  <div style="font-size:11px;opacity:.65;margin-top:5px">House B-144, Block 5, Gulshan-e-Iqbal, Karachi</div>
+                  <div style="font-size:11px;opacity:.65">0331 3999777 · info@nestguesthouses.com</div>
+                </div>
+                <div style="text-align:right">
+                  <div style="font-family:Fraunces,serif;font-size:28px;font-weight:700;letter-spacing:1px">INVOICE</div>
+                  <div style="font-size:13px;opacity:.85;margin-top:3px" id="invNum">#BK-0001</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="padding:22px">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:18px">
+                <div>
+                  <div style="font-size:9px;text-transform:uppercase;letter-spacing:2px;color:var(--ink3);font-weight:700;margin-bottom:6px">Guest Details</div>
+                  <div style="font-weight:700;font-size:16px" id="invGuest">—</div>
+                  <div style="font-size:12px;color:var(--ink2);margin-top:2px" id="invPhone">—</div>
+                  <div style="font-size:12px;color:var(--ink3)" id="invCnic">—</div>
+                </div>
+                <div style="text-align:right">
+                  <div style="font-size:9px;text-transform:uppercase;letter-spacing:2px;color:var(--ink3);font-weight:700;margin-bottom:6px">Stay Details</div>
+                  <div style="font-weight:600;font-size:14px" id="invRoom">—</div>
+                  <div style="font-size:12px;color:var(--ink2);margin-top:2px" id="invDates">—</div>
+                  <div style="font-size:12px;color:var(--ink3)" id="invNights">—</div>
+                </div>
+              </div>
+
+              <hr class="divider"/>
+              <div class="inv-row"><span class="inv-lbl">Room Rate</span><span class="inv-val" id="invRate">—</span></div>
+              <div class="inv-row"><span class="inv-lbl">Room Charges</span><span class="inv-val" id="invRoomCharge">—</span></div>
+              <div id="invExtrasList"></div>
+              <div class="inv-row"><span class="inv-lbl">Extra Charges Total</span><span class="inv-val" id="invExtras">—</span></div>
+              <div class="inv-row"><span class="inv-lbl">Discount</span><span class="inv-val text-green" id="invDiscount">—</span></div>
+              <div class="inv-total-box">
+                <span class="inv-total-lbl">Total Amount</span>
+                <span class="inv-total-val" id="invTotal">—</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap">
+                <div><span style="font-size:12px;color:var(--ink2)">Paid: </span><span class="fw7 text-green" id="invPaid">—</span></div>
+                <div><span style="font-size:12px;color:var(--ink2)">Balance: </span><span class="fw7 text-red" id="invBalance">—</span></div>
+                <span id="invPayStatus" class="badge">—</span>
+              </div>
+
+              <!-- Add Extra Charge -->
+              <div style="margin-top:18px;background:var(--bg);border-radius:var(--r-sm);padding:14px" class="no-print">
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ink3);margin-bottom:10px">Add Extra Charge</div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap">
+                  <input id="extraDesc"   class="fctrl" type="text"   placeholder="Description" style="flex:2;min-width:140px"/>
+                  <input id="extraAmount" class="fctrl" type="number" placeholder="Amount (PKR)" style="flex:1;min-width:100px"/>
+                  <button id="addExtraBtn" class="btn btn-primary"><i class="fas fa-plus"></i> Add</button>
+                </div>
+              </div>
+
+              <!-- Payment Method -->
+              <div style="margin-top:18px" class="no-print">
+                <div style="font-size:9px;text-transform:uppercase;letter-spacing:2px;color:var(--ink3);font-weight:700;margin-bottom:10px">Payment Method</div>
+                <div class="pay-grid">
+                  <div class="pay-opt sel" onclick="selectPayMethod(this,'Cash')"><i class="fas fa-money-bill-wave"></i>Cash</div>
+                  <div class="pay-opt"     onclick="selectPayMethod(this,'Card')"><i class="fas fa-credit-card"></i>Card</div>
+                  <div class="pay-opt"     onclick="selectPayMethod(this,'Online')"><i class="fas fa-globe"></i>Online</div>
+                  <div class="pay-opt"     onclick="selectPayMethod(this,'Bank Transfer')"><i class="fas fa-university"></i>Bank</div>
+                  <div class="pay-opt"     onclick="selectPayMethod(this,'JazzCash')"><i class="fas fa-mobile-alt"></i>JazzCash</div>
+                  <div class="pay-opt"     onclick="selectPayMethod(this,'EasyPaisa')"><i class="fas fa-wallet"></i>EasyPaisa</div>
+                </div>
+                <input type="hidden" id="bilPayMethod" value="Cash"/>
+              </div>
+
+              <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap" class="no-print">
+                <button class="btn btn-primary" onclick="markPaid()"><i class="fas fa-check"></i> Mark Paid</button>
+                <button class="btn btn-ghost" onclick="window.print()"><i class="fas fa-print"></i> Print Invoice</button>
+                <button class="btn btn-ghost" onclick="toast('Sending via WhatsApp...','success')"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════ EXPENSES ════════════ -->
+      <div id="pg-expenses" class="page">
+        <div class="page-header"><div><h1 class="pg-title">Expense Management</h1><p class="pg-sub">Track all guest & general expenses</p></div><button class="btn btn-primary" onclick="openAddExp()"><i class="fas fa-plus"></i> Add Expense</button></div>
+
+        <div class="sum-banner">
+          <div class="sum-item"><div class="sum-val" id="expGuestTotal">—</div><div class="sum-lbl">Guest Expenses</div></div>
+          <div class="sum-div"></div>
+          <div class="sum-item"><div class="sum-val" id="expGenTotal">—</div><div class="sum-lbl">General Expenses</div></div>
+          <div class="sum-div"></div>
+          <div class="sum-item"><div class="sum-val" id="expGrandTotal">—</div><div class="sum-lbl">Total This Month</div></div>
+        </div>
+
+        <div class="card mb16"><div class="card-bd" style="padding:11px 16px">
+          <div class="ftabs">
+            <button class="ftab expFTab on" data-f="all">All</button>
+            <button class="ftab expFTab" data-f="guest"><i class="fas fa-user" style="font-size:10px"></i> Guest</button>
+            <button class="ftab expFTab" data-f="general"><i class="fas fa-building" style="font-size:10px"></i> General</button>
+          </div>
+        </div></div>
+
+        <div class="card"><div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Category</th><th>Sub-Category</th><th>Amount</th><th>Date</th><th>Notes</th><th>Added By</th><th>Actions</th></tr></thead>
+          <tbody id="expTable"></tbody>
+        </table></div></div>
+      </div>
+
+      <!-- ════════════ MAINTENANCE ════════════ -->
+      <div id="pg-maintenance" class="page">
+        <div class="page-header"><div><h1 class="pg-title">Maintenance</h1><p class="pg-sub">Repairs, purchases & service records</p></div><button class="btn btn-primary" onclick="openAddMaint()"><i class="fas fa-plus"></i> Add Record</button></div>
+
+        <div class="g3 mb16">
+          <div class="stat-card sc-red"><div class="stat-icon si-red"><i class="fas fa-tools"></i></div><div class="stat-val" id="maintTotalCost" style="font-size:18px">—</div><div class="stat-lbl">Total Cost</div></div>
+          <div class="stat-card sc-gold"><div class="stat-icon si-gold"><i class="fas fa-clock"></i></div><div class="stat-val" id="maintPending">—</div><div class="stat-lbl">Pending</div></div>
+          <div class="stat-card sc-green"><div class="stat-icon si-green"><i class="fas fa-check-circle"></i></div><div class="stat-val" id="maintCompleted">—</div><div class="stat-lbl">Completed</div></div>
+        </div>
+
+        <div class="card mb16"><div class="card-bd" style="padding:11px 16px">
+          <div class="ftabs">
+            <button class="ftab maintFTab on" data-f="all">All</button>
+            <button class="ftab maintFTab" data-f="pending">Pending</button>
+            <button class="ftab maintFTab" data-f="completed">Completed</button>
+          </div>
+        </div></div>
+
+        <div class="card"><div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Type / Vendor</th><th>Description</th><th>Cost</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="maintTable"></tbody>
+        </table></div></div>
+      </div>
+
+      <!-- ════════════ HRM ════════════ -->
+      <div id="pg-hrm" class="page">
+        <div class="page-header"><div><h1 class="pg-title">HRM & Operations</h1><p class="pg-sub">Salary, rent, utilities & operational costs</p></div><button class="btn btn-primary" onclick="openAddHRM()"><i class="fas fa-plus"></i> Add Record</button></div>
+
+        <div class="g2 mb16" style="grid-template-columns:repeat(2,1fr)">
+          <div class="hrm-card" style="border-top:4px solid var(--brand)"><div class="hrm-val text-brand" id="hrmSalary">—</div><div class="hrm-lbl">Staff Salary</div></div>
+          <div class="hrm-card" style="border-top:4px solid var(--gold)"><div class="hrm-val text-gold" id="hrmRent">—</div><div class="hrm-lbl">Rent</div></div>
+          <div class="hrm-card" style="border-top:4px solid var(--blue)"><div class="hrm-val" style="color:var(--blue)" id="hrmUtil">—</div><div class="hrm-lbl">Utility Bills</div></div>
+          <div class="hrm-card" style="border-top:4px solid var(--purple)"><div class="hrm-val" style="color:var(--purple)" id="hrmGroc">—</div><div class="hrm-lbl">Grocery Bill</div></div>
+        </div>
+
+        <div style="background:var(--sb-bg);border-radius:var(--r);padding:15px 20px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between">
+          <span style="color:rgba(255,255,255,.65);font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:700">Monthly Operational Cost</span>
+          <span style="font-family:Fraunces,serif;font-size:28px;font-weight:700;color:var(--gold)" id="hrmGrand">—</span>
+        </div>
+
+        <div class="card mb16"><div class="card-bd" style="padding:11px 16px">
+          <div class="ftabs">
+            <button class="ftab hrmFTab on" data-f="all">All</button>
+            <button class="ftab hrmFTab" data-f="Staff Salary">Salary</button>
+            <button class="ftab hrmFTab" data-f="Rent">Rent</button>
+            <button class="ftab hrmFTab" data-f="Utility Bills">Utilities</button>
+            <button class="ftab hrmFTab" data-f="Grocery Bill">Grocery</button>
+          </div>
+        </div></div>
+
+        <div class="card"><div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Category</th><th>Name / Description</th><th>Month</th><th>Amount</th><th>Payment</th><th>Notes</th><th>Actions</th></tr></thead>
+          <tbody id="hrmTable"></tbody>
+        </table></div></div>
+      </div>
+
+      <!-- ════════════ REPORTS ════════════ -->
+      <div id="pg-reports" class="page">
+        <div class="page-header"><div><h1 class="pg-title">Reports & Analytics</h1><p class="pg-sub">Financial overview & performance</p></div><button class="btn btn-ghost" onclick="toast('Exporting...','success')"><i class="fas fa-download"></i> Export</button></div>
+
+        <div class="report-kpi" style="grid-template-columns:repeat(4,1fr)">
+          <div class="rk-card"><div class="rk-val text-brand" id="rTotalRev">—</div><div class="rk-lbl">Monthly Revenue</div><div class="rk-change rk-up">↑ This month</div></div>
+          <div class="rk-card"><div class="rk-val text-red"   id="rTotalExp">—</div><div class="rk-lbl">Monthly Expenses</div><div class="rk-change rk-dn">↓ This month</div></div>
+          <div class="rk-card"><div class="rk-val" style="color:var(--green)" id="rProfit">—</div><div class="rk-lbl">Net Profit</div></div>
+          <div class="rk-card"><div class="rk-val text-gold" id="rOccRate">—</div><div class="rk-lbl">Occupancy Rate</div></div>
+          <div class="rk-card"><div class="rk-val" id="rActive">—</div><div class="rk-lbl">Active Bookings</div></div>
+          <div class="rk-card"><div class="rk-val" id="rGuests">—</div><div class="rk-lbl">Total Guests</div></div>
+          <div class="rk-card"><div class="rk-val" id="rRooms">—</div><div class="rk-lbl">Total Rooms</div></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="card">
+            <div class="card-hd"><div><div class="card-title">Revenue vs Expenses</div><div class="card-sub">Monthly — <span id="reportYear"></span></div></div></div>
+            <div class="card-bd" style="padding:12px"><div id="reportChart"></div></div>
+          </div>
+          <div class="card">
+            <div class="card-hd"><div class="card-title">Expense Breakdown</div></div>
+            <div class="card-bd"><div id="expBreakdown"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════ STAFF ════════════ -->
+      <div id="pg-staff" class="page admin-only">
+        <div class="page-header"><div><h1 class="pg-title">Staff Management</h1><p class="pg-sub">Day: Taiyab · Night: Anas</p></div><button class="btn btn-primary" onclick="openAddStaff()"><i class="fas fa-user-plus"></i> Add Staff</button></div>
+        <div class="card"><div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Name</th><th>Role</th><th>Shift</th><th>Phone</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="staffTable"></tbody>
+        </table></div></div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="bnav-item on"  data-page="dashboard"    onclick="navigate('dashboard')"><i class="fas fa-th-large"></i><span>Home</span></button>
+    <button class="bnav-item"     data-page="rooms"        onclick="navigate('rooms')"><i class="fas fa-door-open"></i><span>Rooms</span></button>
+    <button class="bnav-item"     data-page="bookings"     onclick="navigate('bookings')"><i class="fas fa-calendar"></i><span>Bookings</span></button>
+    <button class="bnav-item"     data-page="guests"       onclick="navigate('guests')"><i class="fas fa-users"></i><span>Guests</span></button>
+    <button class="bnav-item"     data-page="expenses"     onclick="navigate('expenses')"><i class="fas fa-receipt"></i><span>Expense</span></button>
+    <button class="bnav-item"     data-page="maintenance"  onclick="navigate('maintenance')"><i class="fas fa-tools"></i><span>Maint.</span></button>
+    <button class="bnav-item"     data-page="reports"      onclick="navigate('reports')"><i class="fas fa-chart-bar"></i><span>Reports</span></button>
+  </nav>
+</div>
+
+<!-- ═══════════════════════════
+     MODALS
+═══════════════════════════ -->
+
+<!-- ROOM MODAL -->
+<div id="roomModal" class="modal-bg">
+  <div class="modal-box">
+    <div class="modal-hd"><h3 class="modal-title" id="roomMTitle">Add Room</h3><button class="modal-close" onclick="closeM('roomModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-bd">
+      <form id="roomForm">
+        <div class="form-row form-row-2 mb16">
+          <div class="fg"><label class="flabel">Room Number *</label><input id="rNum" class="fctrl" type="text" placeholder="e.g. 101"/><span class="err-msg"></span></div>
+          <div class="fg"><label class="flabel">Type *</label><select id="rType" class="fsel"><option>Classic Single</option><option>Classic Double/Twin</option><option>Business Single</option><option>Business Double/Twin</option></select></div>
+        </div>
+        <div class="form-row form-row-3 mb16">
+          <div class="fg"><label class="flabel">Floor</label><input id="rFloor" class="fctrl" type="text" placeholder="1, 2, 3…"/></div>
+          <div class="fg"><label class="flabel">Capacity</label><input id="rCap" class="fctrl" type="number" value="1" min="1"/></div>
+          <div class="fg"><label class="flabel">Price/Night *</label><input id="rPrice" class="fctrl" type="number" placeholder="2500"/><span class="err-msg"></span></div>
+        </div>
+        <div class="fg mb16"><label class="flabel">Status</label><select id="rStatus" class="fsel"><option value="available">Available</option><option value="occupied">Occupied</option><option value="cleaning">Cleaning</option><option value="maintenance">Maintenance</option></select></div>
+        <div class="fg mb16"><label class="flabel">Amenities (comma separated)</label><input id="rAmenities" class="fctrl" type="text" placeholder="WiFi, AC, TV, Attached Bath"/></div>
+        <div class="fg mb16">
+          <label class="flabel">Notes</label><input id="rNotes" class="fctrl" type="text" placeholder="Optional notes"/>
+          <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;cursor:pointer"><input type="checkbox" id="rSuite"/> <span>3-Bedroom Suite</span></label>
+        </div>
+      </form>
+    </div>
+    <div class="modal-ft"><button class="btn btn-ghost" onclick="closeM('roomModal')">Cancel</button><button id="saveRoomBtn" class="btn btn-primary" onclick="saveRoom()"><i class="fas fa-save"></i> Save Room</button></div>
+  </div>
+</div>
+
+<!-- BOOKING MODAL -->
+<div id="bkModal" class="modal-bg">
+  <div class="modal-box lg">
+    <div class="modal-hd"><h3 class="modal-title" id="bkMTitle">New Booking</h3><button class="modal-close" onclick="closeM('bkModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-bd">
+      <form id="bkForm">
+        <div class="form-row mb16"><div class="fg"><label class="flabel">Guest *</label><select id="bkGuest" class="fsel"><option value="">Select Guest</option></select><span class="err-msg"></span></div></div>
+        <div class="form-row mb16"><div class="fg"><label class="flabel">Room *</label><select id="bkRoom" class="fsel"><option value="">Select Room</option></select><span class="err-msg"></span></div></div>
+        <div class="form-row form-row-2 mb16">
+          <div class="fg"><label class="flabel">Check-in *</label><input id="bkCheckIn" class="fctrl" type="date"/><span class="err-msg"></span></div>
+          <div class="fg"><label class="flabel">Check-out *</label><input id="bkCheckOut" class="fctrl" type="date"/><span class="err-msg"></span></div>
+        </div>
+        <div class="form-row form-row-3 mb16">
+          <div class="fg"><label class="flabel">Adults</label><input id="bkAdults" class="fctrl" type="number" value="1" min="1"/></div>
+          <div class="fg"><label class="flabel">Children</label><input id="bkChildren" class="fctrl" type="number" value="0" min="0"/></div>
+          <div class="fg"><label class="flabel">Discount (PKR)</label><input id="bkDiscount" class="fctrl" type="number" value="0" min="0"/></div>
+        </div>
+        <div class="form-row form-row-2 mb16">
+          <div class="fg"><label class="flabel">Amount Paid (PKR)</label><input id="bkPaid" class="fctrl" type="number" value="0" min="0"/></div>
+          <div class="fg"><label class="flabel">Payment Method</label><select id="bkPayMethod" class="fsel"><option>Cash</option><option>Card</option><option>Online</option><option>Bank Transfer</option><option>JazzCash</option><option>EasyPaisa</option></select></div>
+        </div>
+        <div class="form-row form-row-2 mb16">
+          <div class="fg"><label class="flabel">Status</label><select id="bkStatus" class="fsel"><option value="active">Active</option><option value="completed">Completed</option></select></div>
+          <div class="fg"><label class="flabel">Purpose of Visit</label><input id="bkPurpose" class="fctrl" type="text" placeholder="Business / Tourism / Medical…"/></div>
+        </div>
+        <div class="fg"><label class="flabel">Notes</label><input id="bkNotes" class="fctrl" type="text" placeholder="Special requests, requirements…"/></div>
+      </form>
+    </div>
+    <div class="modal-ft"><button class="btn btn-ghost" onclick="closeM('bkModal')">Cancel</button><button id="saveBkBtn" class="btn btn-primary" onclick="saveBk()"><i class="fas fa-save"></i> Save Booking</button></div>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div id="checkoutModal" class="modal-bg">
+  <div class="modal-box">
+    <div class="modal-hd"><h3 class="modal-title">Check-Out Guest</h3><button class="modal-close" onclick="closeM('checkoutModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-bd">
+      <div style="background:var(--bg);border-radius:var(--r-sm);padding:14px;margin-bottom:16px">
+        <div style="font-weight:700;font-size:15px" id="coBookingNum">—</div>
+        <div style="font-size:13px;color:var(--ink2);margin-top:4px" id="coGuestName">—</div>
+        <div style="font-size:13px;color:var(--ink3)" id="coRoom">—</div>
+      </div>
+      <div class="inv-row"><span class="inv-lbl">Total Amount</span><span class="inv-val fw7" id="coTotal">—</span></div>
+      <div class="inv-row"><span class="inv-lbl">Already Paid</span><span class="inv-val text-green" id="coPaid">—</span></div>
+      <div class="inv-row"><span class="inv-lbl">Balance Due</span><span class="inv-val text-red fw7" id="coBalance">—</span></div>
+      <div class="form-row form-row-2" style="margin-top:16px">
+        <div class="fg"><label class="flabel">Collect Amount (PKR)</label><input id="coPaidNow" class="fctrl" type="number" min="0"/></div>
+        <div class="fg"><label class="flabel">Payment Method</label><select id="coPayMethod" class="fsel"><option>Cash</option><option>Card</option><option>Online</option><option>Bank Transfer</option><option>JazzCash</option><option>EasyPaisa</option></select></div>
+      </div>
+    </div>
+    <div class="modal-ft"><button class="btn btn-ghost" onclick="closeM('checkoutModal')">Cancel</button><button id="doCheckoutBtn" class="btn btn-primary" onclick="doCheckout()"><i class="fas fa-sign-out-alt"></i> Confirm Check-out</button></div>
+  </div>
+</div>
+
+<!-- GUEST MODAL -->
+<div id="guestModal" class="modal-bg">
+  <div class="modal-box">
+    <div class="modal-hd"><h3 class="modal-title" id="guestMTitle">Add Guest</h3><button class="modal-close" onclick="closeM('guestModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-bd">
+      <form id="guestForm">
+        <div class="fg mb16"><label class="flabel">Full Name *</label><input id="gName" class="fctrl" type="text" placeholder="e.g. Ahmed Raza"/><span class="err-msg"></span></div>
+        <div class="form-row form-row-2 mb16">
+          <div class="fg"><label class="flabel">Phone *</label><input id="gPhone" class="fctrl" type="tel" placeholder="0300-0000000"/><span class="err-msg"></span></div>
+          <div class="fg"><label class="flabel">Email</label><input id="gEmail" class="fctrl" type="email" placeholder="email@example.com"/></div>
+        </div>
+        <div class="form-row form-row-2 mb16">
+          <div class="fg"><label class="flabel">CNIC</label><input id="gCnic" class="fctrl" type="text" placeholder="42201-0000000-0"/></div>
+          <div class="fg"><label class="flabel">City</label><input id="gCity" class="fctrl" type="text" placeholder="Karachi"/></div>
+        </div>
+        <div class="fg mb16"><label class="flabel">Address</label><input id="gAddress" class="fctrl" type="text" placeholder="Full address…"/></div>
+        <div class="fg">
+          <label class="flabel">Notes</label><input id="gNotes" class="fctrl" type="text" placeholder="Special requirements, VIP notes…"/>
+          <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;cursor:pointer"><input type="checkbox" id="gVIP"/> <span>Mark as VIP Guest</span></label>
+        </div>
+      </form>
+    </div>
+    <div class="modal-ft"><button class="btn btn-ghost" onclick="closeM('guestModal')">Cancel</button><button id="saveGuestBtn" class="btn btn-primary" onclick="saveGuest()"><i class="fas fa-save"></i> Save Guest</button></div>
+  </div>
+</div>
+
+<!-- GUEST VIEW MODAL -->
+<div id="guestViewModal" class="modal-bg">
+  <div class="modal-box lg">
+    <div class="modal-hd"><h3 class="modal-title">Guest Profile</h3><button class="modal-close" onclick="closeM('guestViewModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-bd">
+      <div style="text-align:center;margin-bottom:18px">
+        <div class="av av-xl" id="gvAv" style="margin:0 auto 10px">GU</div>
+        <div style="font-family:Fraunces,serif;font-size:22px;font-weight:700" id="gvName">—</div>
+      </div>
+      <div class="inv-row"><span class="inv-lbl">Phone</span><span class="inv-val" id="gvPhone">—</span></div>
+      <div class="inv-row"><span class="inv-lbl">Email</span><span class="inv-val" id="gvEmail">—</span></div>
+      <div class="inv-row"><span class="inv-lbl">CNIC</span><span class="inv-val" id="gvCnic">—</span></div>
+      <div class="inv-row"><span class="inv-lbl">Address</span><span class="inv-val" id="gvAddress">—</span></div>
+      <div class="inv-row"><span class="inv-lbl">City</span><span class="inv-val" id="gvCity">—</span></div>
+      <div class="inv-row"><span class="inv-lbl">Total Visits</span><span class="inv-val fw7" id="gvVisits">—</span></div>
+      <div class="inv-row"><span class="inv-lbl">Total Spent</span><span class="inv-val fw7 text-brand" id="gvSpent">—</span></div>
+      <div class="inv-row"><span class="inv-lbl">Notes</span><span class="inv-val" id="gvNotes">—</span></div>
+      <hr class="divider"/>
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--ink3);font-weight:700;margin-bottom:8px">Booking History</div>
+      <div id="gvBookings"></div>
+    </div>
+    <div class="modal-ft"><button class="btn btn-ghost" onclick="closeM('guestViewModal')">Close</button></div>
+  </div>
+</div>
+
+<!-- EXPENSE MODAL -->
+<div id="expModal" class="modal-bg">
+  <div class="modal-box">
+    <div class="modal-hd"><h3 class="modal-title" id="expMTitle">Add Expense</h3><button class="modal-close" onclick="closeM('expModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-bd">
+      <form id="expForm">
+        <div class="form-row form-row-2 mb16">
+          <div class="fg"><label class="flabel">Category *</label><select id="expCat" class="fsel"><option value="guest">Guest Expense</option><option value="general">General Expense</option></select></div>
+          <div class="fg"><label class="flabel">Sub-Category *</label><select id="expSubcat" class="fsel"></select></div>
+        </div>
+        <div class="form-row form-row-2 mb16">
+          <div class="fg"><label class="flabel">Amount (PKR) *</label><input id="expAmount" class="fctrl" type="number" placeholder="0" min="0"/><span class="err-msg"></span></div>
+          <div class="fg"><label class="flabel">Date *</label><input id="expDate" class="fctrl" type="date"/><span class="err-msg"></span></div>
+        </div>
+        <div class="fg"><label class="flabel">Notes</label><input id="expNotes" class="fctrl" type="text" placeholder="Optional description…"/></div>
+      </form>
+    </div>
+    <div class="modal-ft"><button class="btn btn-ghost" onclick="closeM('expModal')">Cancel</button><button id="saveExpBtn" class="btn btn-primary" onclick="saveExp()"><i class="fas fa-save"></i> Save</button></div>
+  </div>
+</div>
+
+<!-- MAINTENANCE MODAL -->
+<div id="maintModal" class="modal-bg">
+  <div class="modal-box">
+    <div class="modal-hd"><h3 class="modal-title" id="maintMTitle">Add Maintenance Record</h3><button class="modal-close" onclick="closeM('maintModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-bd">
+      <form id="maintForm">
+        <div class="form-row form-row-2 mb16">
+          <div class="fg"><label class="flabel">Type *</label><select id="maintType" class="fsel"><option>AC Repair</option><option>Camera Repair</option><option>Light Repair</option><option>Lift Maintenance</option><option>New Purchase</option><option>Electrician</option><option>Plumber</option><option>Painting</option><option>Furniture</option><option>Other</option></select><span class="err-msg"></span></div>
+          <div class="fg"><label class="flabel">Vendor / Person</label><input id="maintVendor" class="fctrl" type="text" placeholder="e.g. Ali Electricals"/></div>
+        </div>
+        <div class="fg mb16"><label class="flabel">Description *</label><input id="maintDesc" class="fctrl" type="text" placeholder="What needs to be done?"/><span class="err-msg"></span></div>
+        <div class="form-row form-row-3 mb16">
+          <div class="fg"><label class="flabel">Cost (PKR)</label><input id="maintCost" class="fctrl" type="number" value="0" min="0"/></div>
+          <div class="fg"><label class="flabel">Date *</label><input id="maintDate" class="fctrl" type="date"/><span class="err-msg"></span></div>
+          <div class="fg"><label class="flabel">Status</label><select id="maintStatus" class="fsel"><option value="pending">Pending</option><option value="in-progress">In Progress</option><option value="completed">Completed</option></select></div>
+        </div>
+        <div class="fg"><label class="flabel">Notes</label><input id="maintNotes" class="fctrl" type="text" placeholder="Additional details…"/></div>
+      </form>
+    </div>
+    <div class="modal-ft"><button class="btn btn-ghost" onclick="closeM('maintModal')">Cancel</button><button id="saveMaintBtn" class="btn btn-primary" onclick="saveMaint()"><i class="fas fa-save"></i> Save</button></div>
+  </div>
+</div>
+
+<!-- HRM MODAL -->
+<div id="hrmModal" class="modal-bg">
+  <div class="modal-box">
+    <div class="modal-hd"><h3 class="modal-title" id="hrmMTitle">Add HRM Record</h3><button class="modal-close" onclick="closeM('hrmModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-bd">
+      <form id="hrmForm">
+        <div class="form-row form-row-2 mb16">
+          <div class="fg"><label class="flabel">Category *</label><select id="hrmCat" class="fsel"><option>Staff Salary</option><option>Rent</option><option>Utility Bills</option><option>Grocery Bill</option><option>Other</option></select></div>
+          <div class="fg"><label class="flabel">Month</label><input id="hrmMonth" class="fctrl" type="text" placeholder="April 2025"/></div>
+        </div>
+        <div class="fg mb16"><label class="flabel">Name / Description *</label><input id="hrmName" class="fctrl" type="text" placeholder="e.g. Taiyab (Day Receptionist)"/><span class="err-msg"></span></div>
+        <div class="form-row form-row-3 mb16">
+          <div class="fg"><label class="flabel">Amount (PKR) *</label><input id="hrmAmount" class="fctrl" type="number" placeholder="0" min="0"/><span class="err-msg"></span></div>
+          <div class="fg"><label class="flabel">Date</label><input id="hrmDate" class="fctrl" type="date"/></div>
+          <div class="fg"><label class="flabel">Payment Method</label><select id="hrmPayMethod" class="fsel"><option>Cash</option><option>Bank Transfer</option><option>Cheque</option></select></div>
+        </div>
+        <div class="fg"><label class="flabel">Notes</label><input id="hrmNotes" class="fctrl" type="text" placeholder="Optional notes…"/></div>
+      </form>
+    </div>
+    <div class="modal-ft"><button class="btn btn-ghost" onclick="closeM('hrmModal')">Cancel</button><button id="saveHRMBtn" class="btn btn-primary" onclick="saveHRM()"><i class="fas fa-save"></i> Save</button></div>
+  </div>
+</div>
+
+<!-- STAFF MODAL -->
+<div id="staffModal" class="modal-bg">
+  <div class="modal-box">
+    <div class="modal-hd"><h3 class="modal-title" id="staffMTitle">Add Staff</h3><button class="modal-close" onclick="closeM('staffModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-bd">
+      <form id="staffForm">
+        <div class="form-row form-row-2 mb16">
+          <div class="fg"><label class="flabel">Name *</label><input id="sName" class="fctrl" type="text" placeholder="Full Name"/><span class="err-msg"></span></div>
+          <div class="fg"><label class="flabel">Email *</label><input id="sEmail" class="fctrl" type="email" placeholder="email@nestguesthouses.com"/><span class="err-msg"></span></div>
+        </div>
+        <div class="fg mb16"><label class="flabel">Password (new staff)</label><input id="sPass" class="fctrl" type="password" placeholder="Leave blank to keep / default: staff123"/></div>
+        <div class="form-row form-row-3 mb16">
+          <div class="fg"><label class="flabel">Role</label><select id="sRole" class="fsel"><option value="receptionist">Receptionist</option><option value="admin">Admin</option></select></div>
+          <div class="fg"><label class="flabel">Shift</label><select id="sShift" class="fsel"><option value="day">Day</option><option value="night">Night</option><option value="any">Any</option></select></div>
+          <div class="fg"><label class="flabel">Phone</label><input id="sPhone" class="fctrl" type="tel" placeholder="0300-0000000"/></div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="sActive" checked/> <span>Active (can login)</span></label>
+      </form>
+    </div>
+    <div class="modal-ft"><button class="btn btn-ghost" onclick="closeM('staffModal')">Cancel</button><button id="saveStaffBtn" class="btn btn-primary" onclick="saveStaff()"><i class="fas fa-save"></i> Save</button></div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/app2.js"></script>
+
+<script>
+// Filter tab event delegation
+document.addEventListener('click', e => {
+  const rfTab = e.target.closest('.rfTab');
+  if (rfTab) { APP.roomFilter = rfTab.dataset.f; renderRooms(); }
+  const bkFTab = e.target.closest('.bkFTab');
+  if (bkFTab) { APP.bkFilter = bkFTab.dataset.f; renderBookings(); }
+  const expFTab = e.target.closest('.expFTab');
+  if (expFTab) { APP.expFilter = expFTab.dataset.f; renderExpenses(); }
+  const maintFTab = e.target.closest('.maintFTab');
+  if (maintFTab) { APP.maintFilter = maintFTab.dataset.f; renderMaintenance(); }
+  const hrmFTab = e.target.closest('.hrmFTab');
+  if (hrmFTab) { APP.hrmFilter = hrmFTab.dataset.f; renderHRM(); }
+});
+// Report year display
+document.getElementById('reportYear') && (document.getElementById('reportYear').textContent = new Date().getFullYear());
+</script>
+</body>
+</html>
